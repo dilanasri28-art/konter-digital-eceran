@@ -14,7 +14,7 @@ main{max-width:1000px;margin:18px auto;padding:0 12px}.panel{background:#fff;bor
 .row{display:flex;gap:8px;flex-wrap:wrap}input,select,button{font:inherit;border-radius:9px;padding:11px;border:1px solid #d8dce1}
 input,select{min-width:0;flex:1;background:#fff;color:#30343b}button{background:#424951;color:white;border:0;font-weight:bold;cursor:pointer}
 button.gold{background:var(--gold);color:#fff}button.light{background:#edf0f2;color:#414951}button.danger{background:#a83232}
-.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}.tabs button{background:#eceff1;color:#48515b;border:1px solid #e0e3e6}.tabs button.active{background:#424951;color:white}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.tabs button{background:#eceff1;color:#48515b;border:1px solid #e0e3e6;display:flex;align-items:center;gap:7px;padding:10px 12px}.tabs button .cat-icon{font-size:19px;line-height:1}.tabs button .cat-name{font-size:12px}.tabs button.active{background:#424951;color:white;border-color:#c79b35;box-shadow:0 2px 7px #c79b3533}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.product{border:1px solid #e4e6e9;border-radius:13px;padding:12px;background:#fff;box-shadow:0 3px 10px #1e29330a}
 .product h3{font-size:15px;margin:0 0 8px;color:#30343b}.product-visual{height:112px;border-radius:10px;margin-bottom:10px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;background:linear-gradient(135deg,#f0f1f2,#fafafa);color:#555e68;text-align:center;overflow:hidden}
 .product-visual .visual-icon{font-size:38px;line-height:1}.product-visual .visual-label{font-size:11px;font-weight:bold;letter-spacing:.3px}.product-visual img{width:100%;height:112px;object-fit:contain;background:#fff;border-radius:9px;margin-bottom:10px}
@@ -101,12 +101,10 @@ productsRef.on("value",snap=>{
   status("Firebase terhubung · "+total+" data tersimpan · "+products.length+" produk terbaca");
   renderTabs();
   renderProducts();
-  renderAdminList();
- }catch(e){
-  status("Data Firebase diterima ("+snap.numChildren()+"), tetapi gagal ditampilkan: "+e.message);
- }
-},err=>status("Gagal membaca Firebase: "+err.code+" · "+err.message));
-function renderTabs(){let cats=["SEMUA","KARTU DAN VOUCHER DATA","PULSA-TOKEN-TOPUP","PEMBAYARAN DAN TRANSFER","ATK","AKSESORIS HP","ALAT SHOLAT","KOSMETIK","DLL"];document.getElementById("categoryTabs").innerHTML=cats.map(c=>'<button class="'+(category===c?'active':'')+'" onclick="category=\''+c+'\';renderTabs();renderProducts()">'+(c==="DLL"?"PRODUK LAINNYA":c)+'</button>').join("")}
+  rendfunction renderTabs(){
+ const cats=[["SEMUA","🏪","Semua Produk"],["KARTU DAN VOUCHER DATA","🎟️","Kartu & Voucher Data"],["PULSA-TOKEN-TOPUP","📱","Pulsa, Token & Top-up"],["PEMBAYARAN DAN TRANSFER","💳","Pembayaran & Transfer"],["ATK","📚","ATK"],["AKSESORIS HP","🎧","Aksesoris HP"],["ALAT SHOLAT","🕌","Alat Sholat"],["KOSMETIK","🧴","Kosmetik"],["DLL","🛍️","Produk Lainnya"]];
+ document.getElementById("categoryTabs").innerHTML=cats.map(([c,icon,label])=>'<button class="'+(category===c?'active':'')+'" onclick="category=\''+c+'\';renderTabs();renderProducts()"><span class="cat-icon">'+icon+'</span><span class="cat-name">'+label+'</span></button>').join("");
+}
 function productVisual(p){
  if(p.image&&String(p.image).trim())return '<img src="'+esc(p.image)+'" alt="'+esc(p.name)+'" loading="lazy">';
  const c=String(p.category||"").toUpperCase(),g=String(p.group||"").toUpperCase();
