@@ -48,7 +48,7 @@ h2{font-size:18px;margin:0 0 12px;color:var(--green)}.cartline{display:flex;just
   <div id="adminTools" class="hidden">
    <p id="adminState" class="status">Admin masuk.</p>
    <input id="pName" placeholder="Nama produk" style="width:100%;margin-bottom:8px">
-   <div class="row"><select id="pCategory"><option>KARTU DAN VOUCHER DATA</option><option>PULSA-TOKEN-TOPUP</option><option>PEMBAYARAN DAN TRANSFER</option><option>ATK</option><option>AKSESORIS HP</option><option>ALAT SHOLAT</option><option>KOSMETIK</option><option value="DLL">BARANG LAIN</option></select><input id="pGroup" placeholder="Kelompok/operator (mis. XL)"><input id="pSubgroup" placeholder="Jenis (mis. Voucher 28hr)"></div><div class="row" style="margin-top:8px"><input id="pPrice" type="number" min="0" placeholder="Harga (angka)"></div>
+   <div class="row"><select id="pCategory"><option>KARTU DAN VOUCHER DATA</option><option>PULSA-TOKEN-TOPUP</option><option>PEMBAYARAN DAN TRANSFER</option><option>ATK</option><option>AKSESORIS HP</option><option>ALAT SHOLAT</option><option>KOSMETIK</option><option value="DLL">PRODUK LAINNYA</option></select><input id="pGroup" placeholder="Kelompok/operator (mis. XL)"><input id="pSubgroup" placeholder="Jenis (mis. Voucher 28hr)"></div><div class="row" style="margin-top:8px"><input id="pPrice" type="number" min="0" placeholder="Harga (angka)"></div>
    <div class="row" style="margin-top:8px"><input id="pStock" type="number" min="0" placeholder="Stok"><input id="pImage" placeholder="URL foto (opsional)"></div>
    <button class="gold" style="margin-top:8px" onclick="saveProduct()">Simpan Produk</button>
    <button class="light" style="margin-top:8px" onclick="resetForm()">Batal Edit</button>
@@ -99,7 +99,7 @@ productsRef.on("value",snap=>{
   status("Data Firebase diterima ("+snap.numChildren()+"), tetapi gagal ditampilkan: "+e.message);
  }
 },err=>status("Gagal membaca Firebase: "+err.code+" · "+err.message));
-function renderTabs(){let cats=["SEMUA","KARTU DAN VOUCHER DATA","PULSA-TOKEN-TOPUP","PEMBAYARAN DAN TRANSFER","ATK","AKSESORIS HP","ALAT SHOLAT","KOSMETIK","DLL"];document.getElementById("categoryTabs").innerHTML=cats.map(c=>'<button class="'+(category===c?'active':'')+'" onclick="category=\''+c+'\';renderTabs();renderProducts()">'+(c==="DLL"?"BARANG LAIN":c)+'</button>').join("")}
+function renderTabs(){let cats=["SEMUA","KARTU DAN VOUCHER DATA","PULSA-TOKEN-TOPUP","PEMBAYARAN DAN TRANSFER","ATK","AKSESORIS HP","ALAT SHOLAT","KOSMETIK","DLL"];document.getElementById("categoryTabs").innerHTML=cats.map(c=>'<button class="'+(category===c?'active':'')+'" onclick="category=\''+c+'\';renderTabs();renderProducts()">'+(c==="DLL"?"PRODUK LAINNYA":c)+'</button>').join("")}
 function productVisual(p){
  if(p.image&&String(p.image).trim())return '<img src="'+esc(p.image)+'" alt="'+esc(p.name)+'" loading="lazy">';
  const c=String(p.category||"").toUpperCase(),g=String(p.group||"").toUpperCase();
