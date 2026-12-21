@@ -10,6 +10,7 @@
 *{box-sizing:border-box}body{margin:0;background:#eef0f2;color:var(--ink);font-family:Arial,sans-serif}
 header{background:linear-gradient(135deg,#fdfdfd,#e8eaed);color:#30343b;padding:22px 16px;text-align:center;border-bottom:3px solid var(--gold)}
 header h1{margin:0;color:#30343b;font-size:25px;letter-spacing:1px}header p{margin:8px 0 0;font-size:13px;color:#68717b}
+.store-map{display:inline-flex;align-items:center;justify-content:center;margin-top:12px;padding:10px 15px;border-radius:999px;background:#424951;color:#fff;text-decoration:none;font-size:13px;font-weight:bold;border:1px solid var(--gold)}.store-map:focus{outline:3px solid #d8b45b;outline-offset:3px}
 main{max-width:1000px;margin:18px auto;padding:0 12px}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:15px;margin:12px 0;box-shadow:0 4px 15px #2028330b}
 .row{display:flex;gap:8px;flex-wrap:wrap}input,select,button{font:inherit;border-radius:9px;padding:11px;border:1px solid #d8dce1}
 input,select{min-width:0;flex:1;background:#fff;color:#30343b}button{background:#424951;color:white;border:0;font-weight:bold;cursor:pointer}
@@ -28,7 +29,7 @@ h2{font-size:18px;margin:0 0 12px;color:#343b43}.cartline{display:flex;justify-c
 </style>
 </head>
 <body>
-<header><h1>KONTER DIGITAL ✨</h1><p>Ibnu Bakr · WA Bisnis 0816-233-362 · Sidrap · Buka Setiap Hari</p></header>
+<header><h1>KONTER DIGITAL ✨</h1><p>Ibnu Bakr · WA Bisnis 0816-233-362 · Sidrap · Buka Setiap Hari</p><a class="store-map" href="https://goo.gl/maps/m2FCcZ6525cnR98r8?g_st=ac" target="_blank" rel="noopener noreferrer">📍 Lihat Lokasi Toko di Google Maps</a></header>
 <main>
 <section class="panel">
  <div class="row"><input id="search" placeholder="Cari produk..." oninput="renderProducts()"><button class="gold" onclick="showCart()">Keranjang (<span id="cartCount">0</span>)</button></div>
