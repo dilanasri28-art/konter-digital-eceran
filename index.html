@@ -80,7 +80,23 @@ let products=[],cart={},category="SEMUA",editingId=null,isAdmin=false;
 const money=n=>n===null||n===undefined||n===""?"Harga menyusul":"Rp"+Number(n||0).toLocaleString("id-ID");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function status(t){document.getElementById("connection").textContent=t}
-productsRef.on("value",snap=>{products=[];snap.forEach(ch=>products.push({id:ch.key,...ch.val()}));status("Katalog online tersambung · "+products.length+" produk");renderTabs();renderProducts();renderAdminList()},err=>status("Gagal membaca katalog: "+err.message));
+status("Menghubungkan ke Firebase…");
+productsRef.on("value",snap=>{
+ try{
+  products=[];
+  snap.forEach(ch=>{
+   const value=ch.val();
+   if(value&&typeof value==="object"&&!Array.isArray(value))products.push({id:ch.key,...value});
+  });
+  const total=snap.numChildren();
+  status("Firebase terhubung · "+total+" data tersimpan · "+products.length+" produk terbaca");
+  renderTabs();
+  renderProducts();
+  renderAdminList();
+ }catch(e){
+  status("Data Firebase diterima ("+snap.numChildren()+"), tetapi gagal ditampilkan: "+e.message);
+ }
+},err=>status("Gagal membaca Firebase: "+err.code+" · "+err.message));
 function renderTabs(){let cats=["SEMUA","KARTU DAN VOUCHER DATA","PULSA-TOKEN-TOPUP","PEMBAYARAN DAN TRANSFER","ATK","AKSESORIS HP","ALAT SHOLAT","KOSMETIK","DLL"];document.getElementById("categoryTabs").innerHTML=cats.map(c=>`<button class="${category===c?'active':''}" onclick="category='${c}';renderTabs();renderProducts()">${c}</button>`).join("")}
 function renderProducts(){
 let q=document.getElementById("search").value.toLowerCase();
