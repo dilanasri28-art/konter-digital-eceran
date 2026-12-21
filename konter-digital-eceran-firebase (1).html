@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123d32">
+<title>KONTER DIGITAL ECERAN</title>
+<style>
+:root{--green:#123d32;--green2:#1c5b49;--gold:#d8b45b;--cream:#fff8e8;--ink:#20352d}
+*{box-sizing:border-box}body{margin:0;background:#f4f1e8;color:var(--ink);font-family:Arial,sans-serif}
+header{background:linear-gradient(135deg,var(--green),var(--green2));color:var(--cream);padding:22px 16px;text-align:center;border-bottom:4px solid var(--gold)}
+header h1{margin:0;color:#f0d58c;font-size:25px;letter-spacing:1px}header p{margin:8px 0 0;font-size:13px}
+main{max-width:1000px;margin:18px auto;padding:0 12px}.panel{background:white;border:1px solid #e7dfca;border-radius:14px;padding:15px;margin:12px 0;box-shadow:0 3px 12px #183d3010}
+.row{display:flex;gap:8px;flex-wrap:wrap}input,select,button{font:inherit;border-radius:9px;padding:11px;border:1px solid #d8d2c2}input,select{min-width:0;flex:1;background:#fff}
+button{background:var(--green);color:white;border:0;font-weight:bold;cursor:pointer}button.gold{background:var(--gold);color:#26382e}button.light{background:#e9efe9;color:var(--green)}button.danger{background:#a83232}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}.tabs button{background:#e8eee8;color:var(--green)}.tabs button.active{background:var(--green);color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.product{border:1px solid #e5dfd1;border-radius:12px;padding:12px;background:#fff}.product h3{font-size:15px;margin:0 0 8px}.price{color:#996f13;font-weight:bold;margin:8px 0}.muted{font-size:12px;color:#69766f}.product button{width:100%;margin-top:7px}
+h2{font-size:18px;margin:0 0 12px;color:var(--green)}.cartline{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #eee}.hidden{display:none!important}.status{font-size:13px;padding:9px;background:#f5f1e5;border-radius:8px;margin-top:8px}.adminbox{background:#f8f6ef}.footer{text-align:center;font-size:12px;color:#69766f;padding:20px}
+@media(max-width:480px){header h1{font-size:21px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:12px}}
+</style>
+</head>
+<body>
+<header><h1>KONTER DIGITAL ✨</h1><p>Ibnu Bakr · WA Bisnis 0816-233-362 · Sidrap · Buka Setiap Hari</p></header>
+<main>
+<section class="panel">
+ <div class="row"><input id="search" placeholder="Cari produk..." oninput="renderProducts()"><button class="gold" onclick="showCart()">Keranjang (<span id="cartCount">0</span>)</button></div>
+ <div class="tabs" id="categoryTabs"></div>
+ <div id="connection" class="status">Menghubungkan ke katalog online...</div>
+</section>
+<section class="panel"><h2>Daftar Produk</h2><div id="products" class="grid"></div></section>
+<section class="panel hidden" id="cartPanel">
+ <h2>Keranjang Belanja</h2><div id="cartItems"></div><p><b>Total: <span id="total">Rp0</span></b></p>
+ <h2>Data Pelanggan</h2>
+ <div class="row"><input id="custName" placeholder="Nama pelanggan"><input id="custPhone" placeholder="Nomor pelanggan"></div>
+ <input id="custAddress" placeholder="Alamat pelanggan" style="width:100%;margin-top:8px">
+ <button class="gold" style="width:100%;margin-top:10px" onclick="sendOrder()">Kirim Order WhatsApp</button>
+</section>
+<section class="panel adminbox">
+ <div class="row" style="justify-content:space-between;align-items:center"><h2>Panel Admin</h2><button class="light" onclick="toggleAdmin()">Buka / Tutup</button></div>
+ <div id="adminPanel" class="hidden">
+  <div id="loginBox">
+   <p class="muted">Masuk menggunakan akun Firebase Authentication admin.</p>
+   <input id="adminEmail" type="email" placeholder="Email admin" value="konterdigital333@gmail.com" style="width:100%;margin-bottom:8px">
+   <input id="adminPassword" type="password" placeholder="Password Firebase" style="width:100%;margin-bottom:8px">
+   <button onclick="adminLogin()">Login Admin</button>
+  </div>
+  <div id="adminTools" class="hidden">
+   <p id="adminState" class="status">Admin masuk.</p>
+   <input id="pName" placeholder="Nama produk" style="width:100%;margin-bottom:8px">
+   <div class="row"><select id="pCategory"><option>PULSA-TOKEN-TOPUP</option><option>PEMBAYARAN DAN TRANSFER</option><option>ATK</option><option>AKSESORIS HP</option><option>ALAT SHOLAT</option><option>KOSMETIK</option><option>DLL</option></select><input id="pPrice" type="number" min="0" placeholder="Harga (angka)"></div>
+   <div class="row" style="margin-top:8px"><input id="pStock" type="number" min="0" placeholder="Stok"><input id="pImage" placeholder="URL foto (opsional)"></div>
+   <button class="gold" style="margin-top:8px" onclick="saveProduct()">Simpan Produk</button>
+   <button class="light" style="margin-top:8px" onclick="resetForm()">Batal Edit</button>
+   <div id="adminProductList" style="margin-top:12px"></div>
+   <button class="danger" onclick="adminLogout()">Keluar Admin</button>
+  </div>
+ </div>
+</section>
+<div class="footer">KONTER DIGITAL ECERAN · Pemesanan melalui WhatsApp 0816-233-362</div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig={
+ apiKey:"AIzaSyC7LmBZRuuiiga_q5Gs-QikyKeGTu-1ze4",
+ authDomain:"konter-digital-eceran.firebaseapp.com",
+ databaseURL:"https://konter-digital-eceran-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId:"konter-digital-eceran",
+ storageBucket:"konter-digital-eceran.firebasestorage.app",
+ messagingSenderId:"952406510550",
+ appId:"1:952406510550:web:bf5d4020a3bd1052c33277"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(), db=firebase.database(), productsRef=db.ref("produk");
+const WA="62816233362";
+let products=[],cart={},category="SEMUA",editingId=null,isAdmin=false;
+const money=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function status(t){document.getElementById("connection").textContent=t}
+productsRef.on("value",snap=>{products=[];snap.forEach(ch=>products.push({id:ch.key,...ch.val()}));status("Katalog online tersambung · "+products.length+" produk");renderTabs();renderProducts();renderAdminList()},err=>status("Gagal membaca katalog: "+err.message));
+function renderTabs(){let cats=["SEMUA","PULSA-TOKEN-TOPUP","PEMBAYARAN DAN TRANSFER","ATK","AKSESORIS HP","ALAT SHOLAT","KOSMETIK","DLL"];document.getElementById("categoryTabs").innerHTML=cats.map(c=>`<button class="${category===c?'active':''}" onclick="category='${c}';renderTabs();renderProducts()">${c}</button>`).join("")}
+function renderProducts(){let q=document.getElementById("search").value.toLowerCase();let list=products.filter(p=>(category==="SEMUA"||p.category===category)&&String(p.name||"").toLowerCase().includes(q));document.getElementById("products").innerHTML=list.length?list.map(p=>`<article class="product">${p.image?`<img src="${esc(p.image)}" alt="" style="width:100%;height:90px;object-fit:contain">`:""}<h3>${esc(p.name)}</h3><div class="muted">${esc(p.category||"")}</div><div class="price">${money(p.price)}</div><div class="muted">Stok: ${Number(p.stock||0)}</div><button onclick="addCart('${p.id}')">Tambah</button></article>`).join(""):'<p class="muted">Belum ada produk pada kategori ini.</p>'}
+function addCart(id){let p=products.find(x=>x.id===id);if(!p)return;cart[id]=(cart[id]||0)+1;updateCart()}
+function updateCart(){let count=Object.values(cart).reduce((a,b)=>a+b,0),sum=0;document.getElementById("cartCount").textContent=count;document.getElementById("cartItems").innerHTML=Object.entries(cart).map(([id,n])=>{let p=products.find(x=>x.id===id);if(!p)return"";sum+=Number(p.price||0)*n;return `<div class="cartline"><span>${esc(p.name)} × ${n}</span><span>${money(p.price*n)} <button class="light" onclick="changeQty('${id}',-1)">−</button> <button class="light" onclick="changeQty('${id}',1)">+</button></span></div>`}).join("")||'<p class="muted">Keranjang masih kosong.</p>';document.getElementById("total").textContent=money(sum)}
+function changeQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];updateCart()}
+function showCart(){document.getElementById("cartPanel").classList.toggle("hidden");updateCart()}
+function sendOrder(){let name=document.getElementById("custName").value.trim(),phone=document.getElementById("custPhone").value.trim(),address=document.getElementById("custAddress").value.trim();if(!name||!phone||!address){alert("Lengkapi nama, nomor pelanggan, dan alamat.");return}let lines=["*ORDER KONTER DIGITAL ECERAN*","Nama: "+name,"Nomor: "+phone,"Alamat: "+address,"","*Pesanan:*"];let total=0;Object.entries(cart).forEach(([id,n])=>{let p=products.find(x=>x.id===id);if(p){lines.push(`${p.name} x${n} = ${money(p.price*n)}`);total+=Number(p.price||0)*n}});if(!total){alert("Keranjang masih kosong.");return}lines.push("","TOTAL: "+money(total));window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(lines.join("\n")),"_blank")}
+function toggleAdmin(){document.getElementById("adminPanel").classList.toggle("hidden")}
+async function adminLogin(){let email=document.getElementById("adminEmail").value.trim(),pass=document.getElementById("adminPassword").value;try{await auth.signInWithEmailAndPassword(email,pass)}catch(e){alert("Login gagal: "+e.message)}}
+auth.onAuthStateChanged(user=>{isAdmin=!!user;document.getElementById("loginBox").classList.toggle("hidden",isAdmin);document.getElementById("adminTools").classList.toggle("hidden",!isAdmin);document.getElementById("adminState").textContent=isAdmin?"Login sebagai "+user.email:"";renderAdminList()});
+function resetForm(){editingId=null;["pName","pPrice","pStock","pImage"].forEach(id=>document.getElementById(id).value="")}
+async function saveProduct(){if(!isAdmin){alert("Login admin dahulu.");return}let name=document.getElementById("pName").value.trim(),price=Number(document.getElementById("pPrice").value),stock=Number(document.getElementById("pStock").value),category=document.getElementById("pCategory").value,image=document.getElementById("pImage").value.trim();if(!name||!Number.isFinite(price)||price<0){alert("Isi nama dan harga dengan benar.");return}let data={name,price,stock:Math.max(0,stock),category,image};try{if(editingId)await productsRef.child(editingId).update(data);else await productsRef.push(data);resetForm();alert("Produk tersimpan online.")}catch(e){alert("Gagal menyimpan: "+e.message)}}
+function renderAdminList(){let el=document.getElementById("adminProductList");if(!el)return;if(!isAdmin){el.innerHTML="";return}el.innerHTML=products.map(p=>`<div class="cartline"><span>${esc(p.name)} · ${money(p.price)}</span><span><button class="light" onclick="editProduct('${p.id}')">Edit</button> <button class="danger" onclick="deleteProduct('${p.id}')">Hapus</button></span></div>`).join("")}
+function editProduct(id){let p=products.find(x=>x.id===id);if(!p)return;editingId=id;document.getElementById("pName").value=p.name||"";document.getElementById("pPrice").value=p.price||0;document.getElementById("pStock").value=p.stock||0;document.getElementById("pCategory").value=p.category||"DLL";document.getElementById("pImage").value=p.image||"";document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"})}
+async function deleteProduct(id){if(!isAdmin||!confirm("Hapus produk ini?"))return;try{await productsRef.child(id).remove()}catch(e){alert("Gagal menghapus: "+e.message)}}
+async function adminLogout(){try{await auth.signOut()}catch(e){alert(e.message)}}
+renderTabs();updateCart();
+</script>
+</body>
+</html>
