@@ -117,7 +117,7 @@ function renderProducts(){
 let q=document.getElementById("search").value.toLowerCase();
 let list=products.filter(p=>(category==="SEMUA"||p.category===category)&&[p.name,p.group,p.subgroup,p.category].join(" ").toLowerCase().includes(q));
 if(!list.length){document.getElementById("products").innerHTML='<p class="muted">Belum ada produk pada kategori ini.</p>';return}
-let groups={};list.forEach(p=>{let g=(p.category==="DLL"&&p.group==="Lain-lain")?"Barang Lain":(p.group||"Produk lainnya"),sg=p.subgroup||"";if(!groups[g])groups[g]={};if(!groups[g][sg])groups[g][sg]=[];groups[g][sg].push(p)});
+let groups={};list.forEach(p=>{let g=(p.category==="DLL"&&p.group==="Lain-lain")?"Produk Lainnya":(p.group||"Produk lainnya"),sg=p.subgroup||"";if(!groups[g])groups[g]={};if(!groups[g][sg])groups[g][sg]=[];groups[g][sg].push(p)});
 let html="";
 Object.keys(groups).forEach(g=>{html+='<section style="grid-column:1/-1"><h2 style="margin:12px 0 8px">'+esc(g)+'</h2>';Object.keys(groups[g]).forEach(sg=>{if(sg)html+='<h3 style="font-size:15px;color:#87651c;margin:8px 0">'+esc(sg)+'</h3>';html+='<div class="grid">'+groups[g][sg].map(p=>'<article class="product">'+productVisual(p)+'<h3>'+esc(p.name)+'</h3><div class="price">'+money(p.price)+'</div><div class="muted">Stok: '+Number(p.stock||0)+'</div><button onclick="addCart(\''+p.id+'\')">Tambah</button></article>').join("")+'</div>'});html+='</section>'});
 document.getElementById("products").innerHTML=html
