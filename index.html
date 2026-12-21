@@ -47,7 +47,7 @@ h2{font-size:18px;margin:0 0 12px;color:var(--green)}.cartline{display:flex;just
   <div id="adminTools" class="hidden">
    <p id="adminState" class="status">Admin masuk.</p>
    <input id="pName" placeholder="Nama produk" style="width:100%;margin-bottom:8px">
-   <div class="row"><select id="pCategory"><option>PULSA-TOKEN-TOPUP</option><option>PEMBAYARAN DAN TRANSFER</option><option>ATK</option><option>AKSESORIS HP</option><option>ALAT SHOLAT</option><option>KOSMETIK</option><option>DLL</option></select><input id="pPrice" type="number" min="0" placeholder="Harga (angka)"></div>
+   <div class="row"><select id="pCategory"><option>KARTU DAN VOUCHER DATA</option><option>PULSA-TOKEN-TOPUP</option><option>PEMBAYARAN DAN TRANSFER</option><option>ATK</option><option>AKSESORIS HP</option><option>ALAT SHOLAT</option><option>KOSMETIK</option><option>DLL</option></select><input id="pPrice" type="number" min="0" placeholder="Harga (angka)"></div>
    <div class="row" style="margin-top:8px"><input id="pStock" type="number" min="0" placeholder="Stok"><input id="pImage" placeholder="URL foto (opsional)"></div>
    <button class="gold" style="margin-top:8px" onclick="saveProduct()">Simpan Produk</button>
    <button class="light" style="margin-top:8px" onclick="resetForm()">Batal Edit</button>
@@ -58,9 +58,10 @@ h2{font-size:18px;margin:0 0 12px;color:var(--green)}.cartline{display:flex;just
 </section>
 <div class="footer">KONTER DIGITAL ECERAN · Pemesanan melalui WhatsApp 0816-233-362</div>
 </main>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>window.addEventListener("error",e=>{const el=document.getElementById("connection");if(el)el.textContent="Kesalahan JavaScript: "+(e.message||"tidak diketahui")});window.addEventListener("unhandledrejection",e=>{const el=document.getElementById("connection");if(el)el.textContent="Kesalahan proses: "+(e.reason?.message||e.reason||"tidak diketahui")});</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" onerror="document.getElementById('connection').textContent='Gagal memuat Firebase App. Periksa koneksi internet.'"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" onerror="document.getElementById('connection').textContent='Gagal memuat Firebase Auth.'"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" onerror="document.getElementById('connection').textContent='Gagal memuat Firebase Database.'"></script>
 <script>
 const firebaseConfig={
  apiKey:"AIzaSyC7LmBZRuuiiga_q5Gs-QikyKeGTu-1ze4",
@@ -79,7 +80,7 @@ const money=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function status(t){document.getElementById("connection").textContent=t}
 productsRef.on("value",snap=>{products=[];snap.forEach(ch=>products.push({id:ch.key,...ch.val()}));status("Katalog online tersambung · "+products.length+" produk");renderTabs();renderProducts();renderAdminList()},err=>status("Gagal membaca katalog: "+err.message));
-function renderTabs(){let cats=["SEMUA","PULSA-TOKEN-TOPUP","PEMBAYARAN DAN TRANSFER","ATK","AKSESORIS HP","ALAT SHOLAT","KOSMETIK","DLL"];document.getElementById("categoryTabs").innerHTML=cats.map(c=>`<button class="${category===c?'active':''}" onclick="category='${c}';renderTabs();renderProducts()">${c}</button>`).join("")}
+function renderTabs(){let cats=["SEMUA","KARTU DAN VOUCHER DATA","PULSA-TOKEN-TOPUP","PEMBAYARAN DAN TRANSFER","ATK","AKSESORIS HP","ALAT SHOLAT","KOSMETIK","DLL"];document.getElementById("categoryTabs").innerHTML=cats.map(c=>`<button class="${category===c?'active':''}" onclick="category='${c}';renderTabs();renderProducts()">${c}</button>`).join("")}
 function renderProducts(){let q=document.getElementById("search").value.toLowerCase();let list=products.filter(p=>(category==="SEMUA"||p.category===category)&&String(p.name||"").toLowerCase().includes(q));document.getElementById("products").innerHTML=list.length?list.map(p=>`<article class="product">${p.image?`<img src="${esc(p.image)}" alt="" style="width:100%;height:90px;object-fit:contain">`:""}<h3>${esc(p.name)}</h3><div class="muted">${esc(p.category||"")}</div><div class="price">${money(p.price)}</div><div class="muted">Stok: ${Number(p.stock||0)}</div><button onclick="addCart('${p.id}')">Tambah</button></article>`).join(""):'<p class="muted">Belum ada produk pada kategori ini.</p>'}
 function addCart(id){let p=products.find(x=>x.id===id);if(!p)return;cart[id]=(cart[id]||0)+1;updateCart()}
 function updateCart(){let count=Object.values(cart).reduce((a,b)=>a+b,0),sum=0;document.getElementById("cartCount").textContent=count;document.getElementById("cartItems").innerHTML=Object.entries(cart).map(([id,n])=>{let p=products.find(x=>x.id===id);if(!p)return"";sum+=Number(p.price||0)*n;return `<div class="cartline"><span>${esc(p.name)} × ${n}</span><span>${money(p.price*n)} <button class="light" onclick="changeQty('${id}',-1)">−</button> <button class="light" onclick="changeQty('${id}',1)">+</button></span></div>`}).join("")||'<p class="muted">Keranjang masih kosong.</p>';document.getElementById("total").textContent=money(sum)}
