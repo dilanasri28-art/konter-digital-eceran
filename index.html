@@ -18,7 +18,7 @@ button.gold{background:var(--gold);color:#fff}button.light{background:#edf0f2;co
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.tabs button{background:#eceff1;color:#48515b;border:1px solid #e0e3e6;display:flex;align-items:center;gap:7px;padding:10px 12px}.tabs button .cat-icon{font-size:19px;line-height:1}.tabs button .cat-name{font-size:12px}.tabs button.active{background:#424951;color:white;border-color:#c79b35;box-shadow:0 2px 7px #c79b3533}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.product{border:1px solid #e4e6e9;border-radius:13px;padding:12px;background:#fff;box-shadow:0 3px 10px #1e29330a}
 .product h3{font-size:15px;margin:0 0 8px;color:#30343b}.product-visual{height:112px;border-radius:10px;margin-bottom:10px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;background:linear-gradient(135deg,#f0f1f2,#fafafa);color:#555e68;text-align:center;overflow:hidden}
-.product-visual .visual-icon{font-size:38px;line-height:1}.product-visual .visual-label{font-size:11px;font-weight:bold;letter-spacing:.3px}.product-visual img{width:100%;height:112px;object-fit:contain;background:#fff;border-radius:9px}.product-visual img.brand-photo{width:78%;height:68px;margin:0 auto 4px}.product img.product-photo{width:100%;height:112px;object-fit:contain;background:#fff;border-radius:9px;margin-bottom:10px}
+.product-visual .visual-icon{font-size:38px;line-height:1}.provider-visual{background:#ddd!important}.provider-visual[style*="#1676c5"]{background:#1676c5!important}.provider-visual[style*="#7540a5"]{background:#7540a5!important}.provider-visual[style*="#d93636"]{background:#d93636!important}.provider-visual[style*="#d83b79"]{background:#d83b79!important}.provider-visual[style*="#e5bd24"]{background:#e5bd24!important}.provider-visual[style*="#13a9c8"]{background:#13a9c8!important}.provider-wordmark{font-size:27px;font-weight:900;letter-spacing:-1px;text-shadow:0 1px 2px #0002}.product-visual .visual-label{font-size:11px;font-weight:bold;letter-spacing:.3px}.product-visual img{width:100%;height:112px;object-fit:contain;background:#fff;border-radius:9px}.product-visual img.brand-photo{width:78%;height:68px;margin:0 auto 4px}.product img.product-photo{width:100%;height:112px;object-fit:contain;background:#fff;border-radius:9px;margin-bottom:10px}
 .price{color:#b18422;font-weight:bold;margin:8px 0}.muted{font-size:12px;color:#7a838d}.product button{width:100%;margin-top:7px;background:#454d56}
 h2{font-size:18px;margin:0 0 12px;color:#343b43}.cartline{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #eee}
 .hidden{display:none!important}.status{font-size:13px;padding:9px;background:#f1f2f3;border-radius:8px;margin-top:8px;color:#555e68}.adminbox{background:#fff}
@@ -119,14 +119,16 @@ function renderTabs(){
 function productVisual(p){
  if(p.image&&String(p.image).trim())return '<img class="product-photo" src="'+esc(p.image)+'" alt="'+esc(p.name)+'" loading="lazy">';
  const c=String(p.category||"").toUpperCase(),g=String(p.group||"").toUpperCase(),n=String(p.name||"").toUpperCase();
- const providerImages={
-  "TELKOMSEL":"https://zonalogo.com/assets/logo-telkomsel.webp?asset=1110",
-  "AXIS":"https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Axis_logo_white_2015.svg/960px-Axis_logo_white_2015.svg.png",
-  "SMARTFREN":"https://zonalogo.com/api/asset-preview?theme=dark&url=https%3A%2F%2Fassets.zonalogo.com%2Ftelecommunications%2Fsmartfren.com%2Ficon-1773454137489-369.png&v=v2",
-  "IM3":"https://zonalogo.com/api/asset-preview?theme=dark&url=https%3A%2F%2Fassets.zonalogo.com%2Ftelecommunications%2Fim3.id%2Flogo-1773534058165-80.svg&v=v2",
-  "TRI":"https://zonalogo.com/assets/logo-tri-3.webp",
-  "THREE":"https://zonalogo.com/assets/logo-tri-3.webp"
- };
+ const providerStyles=[
+  ["XL","#1676c5","XL"],
+  ["AXIS","#7540a5","AXIS"],
+  ["SMARTFREN","#d93636","smartfren"],
+  ["TELKOMSEL","#d93636","Telkomsel"],
+  ["THREE","#d83b79","3"],
+  ["TRI","#d83b79","3"],
+  ["IM3","#e5bd24","IM3"],
+  ["BY.U","#13a9c8","by.U"]
+ ];
  const exactPhotos=[
   [/MINYAK KAYU PUTIH/,"https://medias.watsons.co.id/publishing/WTCID-62124-side-zoom.jpg?version=1765898507"],
   [/SARUNG WADIMOR/,"https://down-id.img.susercontent.com/file/sg-11134201-7rdxp-m0sgxnuplloi7f"],
@@ -144,10 +146,10 @@ function productVisual(p){
  ];
  const exact=exactPhotos.find(([re])=>re.test(n));
  if(exact)return '<img class="product-photo" src="'+exact[1]+'" alt="'+esc(p.name)+'" loading="lazy">';
- const brand=Object.keys(providerImages).find(k=>g.includes(k)||n.includes(k));
- if((c.includes("KARTU")||c.includes("PULSA"))&&brand)return '<div class="product-visual"><img class="brand-photo" src="'+providerImages[brand]+'" alt="'+brand+'"><div class="visual-label">'+esc(p.name)+'</div></div>';
+ const brand=providerStyles.find(([key])=>g.includes(key)||n.includes(key));
+ if((c.includes("KARTU")||c.includes("PULSA"))&&brand)return '<div class="product-visual provider-visual" style="background:'+brand[1]+';color:'+(brand[0]==="IM3"?"#222":"#fff")+'"><div class="provider-wordmark">'+brand[2]+'</div><div class="visual-label">'+esc(p.name)+'</div></div>';
  let icon="🛍️",label=p.group||p.category||"PRODUK";
- if(c.includes("KARTU")||c.includes("PULSA")){icon=n.includes("BY.U")||g.includes("BY.U")?"🔵":g.includes("XL")||n.includes("XL")?"📶":g.includes("AXIS")||n.includes("AXIS")?"🟣":"🎟️";label=brand||g||"VOUCHER";}
+ if(c.includes("KARTU")||c.includes("PULSA")){icon="🎟️";label=g||"VOUCHER";}
  else if(c.includes("PEMBAYARAN"))icon="💳";
  else if(c==="ATK")icon="📚";
  else if(c.includes("AKSESORIS"))icon="🎧";
