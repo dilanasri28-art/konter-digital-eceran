@@ -107,7 +107,10 @@ productsRef.on("value",snap=>{
   status("Firebase terhubung · "+total+" data tersimpan · "+products.length+" produk terbaca");
   renderTabs();
   renderProducts();
-  rendfunction renderTabs(){
+  renderAdminList();
+ }catch(e){status('Gagal membaca katalog: '+e.message)}
+});
+function renderTabs(){
  const cats=[["SEMUA","🏪","Semua Produk"],["KARTU DAN VOUCHER DATA","🎟️","Kartu & Voucher Data"],["PULSA-TOKEN-TOPUP","📱","Pulsa, Token & Top-up"],["PEMBAYARAN DAN TRANSFER","💳","Pembayaran & Transfer"],["ATK","📚","ATK"],["AKSESORIS HP","🎧","Aksesoris HP"],["ALAT SHOLAT","🕌","Alat Sholat"],["KOSMETIK","🧴","Kosmetik"],["DLL","🛍️","Produk Lainnya"]];
  document.getElementById("categoryTabs").innerHTML=cats.map(([c,icon,label])=>'<button class="'+(category===c?'active':'')+'" onclick="category=\''+c+'\';renderTabs();renderProducts()"><span class="cat-icon">'+icon+'</span><span class="cat-name">'+label+'</span></button>').join("");
 }
