@@ -120,7 +120,8 @@ productsRef.on("value",snap=>{
 });
 function renderTabs(){
  const cats=[["SEMUA","🛍️","Semua Produk"],["KARTU DAN VOUCHER DATA","🎫","Kartu & Voucher Data"],["PULSA-TOKEN-TOPUP","📱","Pulsa, Token & Top-up"],["PEMBAYARAN DAN TRANSFER","💳","Pembayaran & Transfer"],["ATK","✏️","ATK"],["AKSESORIS HP","🎧","Aksesoris HP"],["ALAT SHOLAT","🕌","Perlengkapan Shalat"],["KOSMETIK","💄","Kosmetik"],["DLL","📦","Produk Lainnya"]];
- document.getElementById("categoryTabs").innerHTML=cats.map(([c,icon,label])=>'<button class="'+(category===c?'active':'')+'" onclick="category=\\''+c+'\\';renderTabs();renderProducts()"><span aria-hidden="true">'+icon+'</span><span class="cat-name">'+label+'</span></button>').join("");
+  document.getElementById("categoryTabs").innerHTML=cats.map(([c,icon,label])=>'<button type="button" data-category="'+esc(c)+'" class="'+(category===c?"active":"")+'" onclick="selectCategory(this)"><span aria-hidden="true">'+icon+'</span><span class="cat-name">'+label+'</span></button>').join("");
+ function selectCategory(button){category=button.dataset.category||"SEMUA";renderTabs();renderProducts()}
 }
 function productPhoto(url,p){
  return '<div class="product-photo-wrap"><img class="product-photo" src="'+esc(url)+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"><div class="photo-fallback" style="display:none">'+esc(p.name)+'</div></div>';
