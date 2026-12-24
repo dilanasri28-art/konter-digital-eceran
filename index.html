@@ -70,20 +70,47 @@ h2{font-size:18px;margin:0 0 12px;color:#343b43}.cartline{display:flex;justify-c
   </div>
   <div id="adminTools" class="hidden">
    <p id="adminState" class="status">Admin masuk.</p>
-   <div class="panel" style="padding:10px;margin:10px 0;border:1px solid #D4AF37">
-    <h3 style="margin:0 0 8px;color:#1A3A2A">Kelola Kategori</h3>
+
+   <div class="panel" style="padding:12px;margin:10px 0;border:1px solid #D4AF37">
+    <h3 style="margin:0 0 8px;color:#1A3A2A">1. Kelola Kategori</h3>
     <div class="row"><input id="newCategoryName" placeholder="Nama kategori baru"><input id="newCategoryIcon" placeholder="Ikon, mis. 🛒" value="📦" style="max-width:105px"><button class="gold" type="button" onclick="addCategory()">Tambah</button></div>
     <div id="adminCategoryList" style="margin-top:8px"></div>
     <p class="muted">Kategori tersimpan di Firebase dan langsung muncul di katalog pelanggan.</p>
    </div>
-   <input id="pName" placeholder="Nama produk" style="width:100%;margin-bottom:8px">
-   <textarea id="pDescription" placeholder="Deskripsi singkat barang (opsional)" style="width:100%;min-height:58px;margin-bottom:8px"></textarea>
-   <div class="row"><select id="pCategory"><option>KARTU DAN VOUCHER DATA</option><option>PULSA-TOKEN-TOPUP</option><option>PEMBAYARAN DAN TRANSFER</option><option>ATK</option><option>AKSESORIS HP</option><option>ALAT SHOLAT</option><option>KOSMETIK</option><option value="DLL">PRODUK LAINNYA</option></select><input id="pGroup" placeholder="Kelompok/operator (mis. XL)"><input id="pSubgroup" placeholder="Jenis (mis. Voucher 28hr)"></div><div class="row" style="margin-top:8px"><input id="pPrice" type="number" min="0" placeholder="Harga (angka)"></div>
-   <div class="row" style="margin-top:8px"><input id="pStock" type="number" min="0" placeholder="Stok"></div><div style="margin-top:9px;padding:10px;border:1px dashed #cbd2d8;border-radius:10px"><label for="pImageFile" style="display:block;font-weight:bold;font-size:13px;margin-bottom:7px">Atau pilih foto langsung dari galeri HP</label><input id="pImageFile" type="file" accept="image/*" onchange="handleProductImage(this)" style="width:100%;padding:8px;background:#f7f8f9"><div id="pImagePreviewWrap" class="hidden" style="margin-top:9px"><img id="pImagePreview" alt="Pratinjau foto produk" style="width:100%;max-height:180px;object-fit:contain;border-radius:8px;background:#fff"><button type="button" class="light" onclick="clearProductImage()" style="margin-top:6px">Batalkan foto pilihan</button></div><p class="muted" style="margin:7px 0 0">Pilih foto langsung dari galeri. Foto otomatis diperkecil saat disimpan.</p></div>
-   <button class="gold" style="margin-top:8px" onclick="saveProduct()">Simpan Produk</button>
-   <button class="light" style="margin-top:8px" onclick="resetForm()">Batal Edit</button>
-   <button class="gold" style="margin:10px 0" onclick="importInitialCatalog()">Masukkan Katalog Awal (sekali saja)</button>
-   <div id="adminProductList" style="margin-top:12px"></div>
+
+   <div class="panel" style="padding:12px;margin:10px 0;border:1px solid #D4AF37">
+    <h3 style="margin:0 0 10px;color:#1A3A2A">2. Data Produk</h3>
+    <input id="pName" placeholder="Nama produk" style="width:100%;margin-bottom:8px">
+    <textarea id="pDescription" placeholder="Deskripsi singkat barang (opsional)" style="width:100%;min-height:58px;margin-bottom:8px"></textarea>
+    <div class="row"><select id="pCategory"><option>KARTU DAN VOUCHER DATA</option><option>PULSA-TOKEN-TOPUP</option><option>PEMBAYARAN DAN TRANSFER</option><option>ATK</option><option>AKSESORIS HP</option><option>ALAT SHOLAT</option><option>KOSMETIK</option><option value="DLL">PRODUK LAINNYA</option></select><input id="pGroup" placeholder="Kelompok/operator (mis. XL)"><input id="pSubgroup" placeholder="Jenis (mis. Voucher 28hr)"></div>
+   </div>
+
+   <div class="panel" style="padding:12px;margin:10px 0;border:1px solid #D4AF37">
+    <h3 style="margin:0 0 10px;color:#1A3A2A">3. Harga dan Stok</h3>
+    <div class="row"><input id="pPrice" type="number" min="0" placeholder="Harga (angka)"><input id="pStock" type="number" min="0" placeholder="Stok"></div>
+   </div>
+
+   <div class="panel" style="padding:12px;margin:10px 0;border:1px solid #D4AF37">
+    <h3 style="margin:0 0 10px;color:#1A3A2A">4. Foto Produk</h3>
+    <div style="padding:10px;border:1px dashed #cbd2d8;border-radius:10px"><label for="pImageFile" style="display:block;font-weight:bold;font-size:13px;margin-bottom:7px">Pilih foto langsung dari galeri HP</label><input id="pImageFile" type="file" accept="image/*" onchange="handleProductImage(this)" style="width:100%;padding:8px;background:#f7f8f9"><div id="pImagePreviewWrap" class="hidden" style="margin-top:9px"><img id="pImagePreview" alt="Pratinjau foto produk" style="width:100%;max-height:180px;object-fit:contain;border-radius:8px;background:#fff"><button type="button" class="light" onclick="clearProductImage()" style="margin-top:6px">Batalkan foto pilihan</button></div><p class="muted" style="margin:7px 0 0">Foto otomatis diperkecil saat disimpan.</p></div>
+   </div>
+
+   <div class="panel" style="padding:12px;margin:10px 0;border:1px solid #D4AF37">
+    <h3 style="margin:0 0 8px;color:#1A3A2A">5. Simpan Produk</h3>
+    <button class="gold" onclick="saveProduct()">Simpan Produk</button>
+    <button class="light" style="margin-left:6px" onclick="resetForm()">Batal Edit</button>
+   </div>
+
+   <div class="panel" style="padding:12px;margin:10px 0;border:1px solid #D4AF37">
+    <h3 style="margin:0 0 8px;color:#1A3A2A">6. Daftar Produk</h3>
+    <div id="adminProductList" style="margin-top:8px"></div>
+   </div>
+
+   <div class="panel" style="padding:12px;margin:10px 0;border:1px solid #D4AF37">
+    <h3 style="margin:0 0 8px;color:#1A3A2A">7. Impor Katalog Awal</h3>
+    <p class="muted">Gunakan hanya jika katalog awal memang belum dimasukkan.</p>
+    <button class="gold" onclick="importInitialCatalog()">Masukkan Katalog Awal (sekali saja)</button>
+   </div>
    <button class="danger" onclick="adminLogout()">Keluar Admin</button>
   </div>
  </div>
