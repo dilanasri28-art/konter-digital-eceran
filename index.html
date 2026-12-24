@@ -80,6 +80,8 @@ h2{font-size:18px;margin:0 0 12px;color:#343b43}.cartline{display:flex;justify-c
 
    <div class="panel" style="padding:12px;margin:10px 0;border:1px solid #D4AF37">
     <h3 style="margin:0 0 10px;color:#1A3A2A">2. Data Produk</h3>
+    <div id="adminProductFormPanel"></div>
+    <label for="pCategory" style="display:block;font-weight:bold;margin:8px 0 5px;color:#1A3A2A">Pilih kategori tujuan produk</label>
     <input id="pName" placeholder="Nama produk" style="width:100%;margin-bottom:8px">
     <textarea id="pDescription" placeholder="Deskripsi singkat barang (opsional)" style="width:100%;min-height:58px;margin-bottom:8px"></textarea>
     <div class="row"><select id="pCategory"><option>KARTU DAN VOUCHER DATA</option><option>PULSA-TOKEN-TOPUP</option><option>PEMBAYARAN DAN TRANSFER</option><option>ATK</option><option>AKSESORIS HP</option><option>ALAT SHOLAT</option><option>KOSMETIK</option><option value="DLL">PRODUK LAINNYA</option></select><input id="pGroup" placeholder="Kelompok/operator (mis. XL)"><input id="pSubgroup" placeholder="Jenis (mis. Voucher 28hr)"></div>
@@ -103,7 +105,8 @@ h2{font-size:18px;margin:0 0 12px;color:#343b43}.cartline{display:flex;justify-c
 
    <div class="panel" style="padding:12px;margin:10px 0;border:1px solid #D4AF37">
     <h3 style="margin:0 0 8px;color:#1A3A2A">6. Daftar Produk per Kategori</h3>
-    <input id="adminProductSearch" type="search" placeholder="Cari nama produk, operator, atau jenis..." oninput="renderAdminList()" style="width:100%;margin:0 0 9px;padding:10px;border:1px solid #d7dce0;border-radius:8px">
+    <input id="adminProductSearch" type="search" placeholder="Cari nama produk, operator, atau jenis..." oninput="renderAdminList()" style="width:100%;margin:0 0 8px;padding:10px;border:1px solid #d7dce0;border-radius:8px">
+    <select id="adminProductCategoryFilter" onchange="renderAdminList()" style="width:100%;margin:0 0 9px;padding:10px;border:1px solid #d7dce0;border-radius:8px"><option value="SEMUA">Tampilkan semua kategori</option></select>
     <div id="adminProductList" style="margin-top:8px"></div>
    </div>
 
@@ -178,7 +181,11 @@ function renderCategoryOptions(){
 function renderCategoryAdmin(){
  const el=document.getElementById("adminCategoryList");if(!el)return;
  if(!isAdmin){el.innerHTML="";return}
- el.innerHTML=customCategories.map(c=>'<div class="cartline"><span>'+esc(c.icon||"📦")+' '+esc(c.name)+'</span><span><button type="button" class="light" data-id="'+esc(c.id)+'" onclick="renameCategory(this.dataset.id)">Ubah</button> <button type="button" class="danger" data-id="'+esc(c.id)+'" onclick="deleteCategory(this.dataset.id)">Hapus</button></span></div>').join("")||'<p class="muted">Belum ada kategori tambahan.</p>';
+ const customs=customCategories;
+ el.innerHTML=allCategories().map(([value,icon,label])=>{
+  const custom=customs.find(c=>c.name===value);
+  return '<div class="cartline"><span>'+esc(icon)+' '+esc(label)+'</span><span><button type="button" class="gold" data-category="'+esc(value)+'" onclick="startProductInCategory(this.dataset.category)">+ Item</button> '+(custom?'<button type="button" class="light" data-id="'+esc(custom.id)+'" onclick="renameCategory(this.dataset.id)">Ubah</button> <button type="button" class="danger" data-id="'+esc(custom.id)+'" onclick="deleteCategory(this.dataset.id)">Hapus</button>':'')+'</span></div>';
+ }).join("");
 }
 categoriesRef.on("value",snap=>{
  customCategories=[];
@@ -314,25 +321,45 @@ async function importInitialCatalog(silent=false){
  }finally{catalogImportRunning=false}
 }
 
+function updateAdminProductCategoryFilter(){const el=document.getElementById("adminProductCategoryFilter");if(!el)return;const current=el.value||"SEMUA";el.innerHTML='<option value="SEMUA">Tampilkan semua kategori</option>'+allCategories().map(c=>'<option value="'+esc(c[0])+'">'+esc(c[2])+'</option>').join("");el.value=allCategories().some(c=>c[0]===current)?current:"SEMUA";}
 function renderAdminList(){
- let el=document.getElementById("adminProductList");
+ const el=document.getElementById("adminProductList");
  if(!el)return;
  if(!isAdmin){el.innerHTML="";return}
  const query=(document.getElementById("adminProductSearch")?.value||"").trim().toLowerCase();
+ updateAdminProductCategoryFilter();
+ const selected=(document.getElementById("adminProductCategoryFilter")?.value||"SEMUA");
  const categories=allCategories();
  const grouped={};
  products.forEach(p=>{
   const key=p.category||"DLL";
-  if(!grouped[key])grouped[key]=[];
-  const haystack=[p.name,p.group,p.subgroup,p.description].join(" ").toLowerCase();
-  if(!query||haystack.includes(query))grouped[key].push(p);
+  const haystack=[p.name,p.group,p.subgroup,p.description,p.category].join(" ").toLowerCase();
+  if((selected==="SEMUA"||key===selected)&&(!query||haystack.includes(query))){
+   if(!grouped[key])grouped[key]=[];
+   grouped[key].push(p);
+  }
  });
  const ordered=[...categories.map(c=>c[0]),...Object.keys(grouped).filter(k=>!categories.some(c=>c[0]===k))];
- el.innerHTML=ordered.filter(key=>grouped[key]?.length).map(key=>{
+ const sections=ordered.filter(key=>grouped[key]?.length).map(key=>{
   const cat=categories.find(c=>c[0]===key);
   const label=cat?cat[2]:key;
-  return '<section style="border:1px solid #D4AF37;border-radius:9px;padding:9px;margin:9px 0"><h4 style="margin:0 0 7px;color:#1A3A2A">'+esc(label)+' ('+grouped[key].length+')</h4>'+grouped[key].map(p=>'<div class="cartline"><span>'+esc(p.name)+' · '+money(p.price)+'</span><span><button class="light" onclick="editProduct(\''+p.id+'\')">Edit</button> <button class="danger" onclick="deleteProduct(\''+p.id+'\')">Hapus</button></span></div>').join("")+'</section>';
- }).join("")||'<p class="muted">Produk tidak ditemukan.</p>';
+  const items=grouped[key].map(p=>'<div class="cartline"><span>'+esc(p.name)+' · '+money(p.price)+'</span><span><button class="light" onclick="editProduct(\\\''+p.id+'\\\')">Edit</button> <button class="danger" onclick="deleteProduct(\\\''+p.id+'\\\')">Hapus</button></span></div>').join("");
+  return '<details open style="border:1px solid #D4AF37;border-radius:9px;padding:9px;margin:9px 0"><summary style="font-weight:bold;color:#1A3A2A;cursor:pointer;padding:4px">'+esc(label)+' · '+grouped[key].length+' produk</summary><div style="margin-top:8px">'+items+'<button type="button" class="gold" style="margin-top:8px" data-category="'+esc(key)+'" onclick="startProductInCategory(this.dataset.category)">+ Tambah item ke '+esc(label)+'</button></div></details>';
+ }).join("");
+ el.innerHTML=sections||'<p class="muted">Tidak ada produk pada kategori/pencarian ini.</p>';
+}
+function startProductInCategory(categoryName){
+ if(!isAdmin)return;
+ renderCategoryOptions();
+ const select=document.getElementById("pCategory");
+ if(select)select.value=categoryName;
+ if(typeof resetForm==="function")resetForm();
+ if(select)select.value=categoryName;
+ const name=document.getElementById("pName");
+ const panel=document.getElementById("adminProductFormPanel");
+ if(panel)panel.scrollIntoView({behavior:"smooth",block:"start"});
+ if(name)name.focus({preventScroll:true});
+ status("Form produk siap untuk kategori: "+categoryName);
 }
 function editProduct(id){let p=products.find(x=>x.id===id);if(!p)return;editingId=id;clearProductImage();document.getElementById("pName").value=p.name||"";document.getElementById("pPrice").value=p.price??"";document.getElementById("pGroup").value=p.group||"";document.getElementById("pSubgroup").value=p.subgroup||"";document.getElementById("pStock").value=p.stock||0;document.getElementById("pCategory").value=p.category||"DLL";previewProductImage(p.image||"");document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"})}
 async function deleteProduct(id){if(!isAdmin||!confirm("Hapus produk ini?"))return;try{await productsRef.child(id).remove()}catch(e){alert("Gagal menghapus: "+e.message)}}
