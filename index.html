@@ -102,7 +102,8 @@ h2{font-size:18px;margin:0 0 12px;color:#343b43}.cartline{display:flex;justify-c
    </div>
 
    <div class="panel" style="padding:12px;margin:10px 0;border:1px solid #D4AF37">
-    <h3 style="margin:0 0 8px;color:#1A3A2A">6. Daftar Produk</h3>
+    <h3 style="margin:0 0 8px;color:#1A3A2A">6. Daftar Produk per Kategori</h3>
+    <input id="adminProductSearch" type="search" placeholder="Cari nama produk, operator, atau jenis..." oninput="renderAdminList()" style="width:100%;margin:0 0 9px;padding:10px;border:1px solid #d7dce0;border-radius:8px">
     <div id="adminProductList" style="margin-top:8px"></div>
    </div>
 
@@ -313,7 +314,26 @@ async function importInitialCatalog(silent=false){
  }finally{catalogImportRunning=false}
 }
 
-function renderAdminList(){let el=document.getElementById("adminProductList");if(!el)return;if(!isAdmin){el.innerHTML="";return}el.innerHTML=products.map(p=>`<div class="cartline"><span>${esc(p.name)} · ${money(p.price)}</span><span><button class="light" onclick="editProduct('${p.id}')">Edit</button> <button class="danger" onclick="deleteProduct('${p.id}')">Hapus</button></span></div>`).join("")}
+function renderAdminList(){
+ let el=document.getElementById("adminProductList");
+ if(!el)return;
+ if(!isAdmin){el.innerHTML="";return}
+ const query=(document.getElementById("adminProductSearch")?.value||"").trim().toLowerCase();
+ const categories=allCategories();
+ const grouped={};
+ products.forEach(p=>{
+  const key=p.category||"DLL";
+  if(!grouped[key])grouped[key]=[];
+  const haystack=[p.name,p.group,p.subgroup,p.description].join(" ").toLowerCase();
+  if(!query||haystack.includes(query))grouped[key].push(p);
+ });
+ const ordered=[...categories.map(c=>c[0]),...Object.keys(grouped).filter(k=>!categories.some(c=>c[0]===k))];
+ el.innerHTML=ordered.filter(key=>grouped[key]?.length).map(key=>{
+  const cat=categories.find(c=>c[0]===key);
+  const label=cat?cat[2]:key;
+  return '<section style="border:1px solid #D4AF37;border-radius:9px;padding:9px;margin:9px 0"><h4 style="margin:0 0 7px;color:#1A3A2A">'+esc(label)+' ('+grouped[key].length+')</h4>'+grouped[key].map(p=>'<div class="cartline"><span>'+esc(p.name)+' · '+money(p.price)+'</span><span><button class="light" onclick="editProduct(\''+p.id+'\')">Edit</button> <button class="danger" onclick="deleteProduct(\''+p.id+'\')">Hapus</button></span></div>').join("")+'</section>';
+ }).join("")||'<p class="muted">Produk tidak ditemukan.</p>';
+}
 function editProduct(id){let p=products.find(x=>x.id===id);if(!p)return;editingId=id;clearProductImage();document.getElementById("pName").value=p.name||"";document.getElementById("pPrice").value=p.price??"";document.getElementById("pGroup").value=p.group||"";document.getElementById("pSubgroup").value=p.subgroup||"";document.getElementById("pStock").value=p.stock||0;document.getElementById("pCategory").value=p.category||"DLL";previewProductImage(p.image||"");document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"})}
 async function deleteProduct(id){if(!isAdmin||!confirm("Hapus produk ini?"))return;try{await productsRef.child(id).remove()}catch(e){alert("Gagal menghapus: "+e.message)}}
 async function adminLogout(){try{await auth.signOut()}catch(e){alert(e.message)}}
