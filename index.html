@@ -51,7 +51,7 @@ h2{font-size:18px;margin:0 0 12px;color:#343b43}.cartline{display:flex;justify-c
  <div class="tabs" id="categoryTabs"></div>
  <div id="connection" class="status">Menghubungkan ke katalog online...</div>
 </section>
-<section class="panel"><h2 id="productSectionTitle">Semua Produk</h2><div id="products" class="grid"></div></section>
+<section class="panel"><h2>Daftar Produk</h2><div id="products" class="grid"></div></section>
 <section class="panel hidden" id="cartPanel">
  <h2>Keranjang Belanja</h2><div id="cartItems"></div><p><b>Total: <span id="total">Rp0</span></b></p>
  <h2>Data Pelanggan</h2>
@@ -228,8 +228,6 @@ function productVisual(p){
  return '<div class="product-visual name-visual"><div class="visual-label">'+esc(p.name)+'</div></div>';
 }
 function renderProducts(){
-  const heading=document.getElementById("productSectionTitle");
-  if(heading){const selected=category==="SEMUA"?"Semua Produk":(allCategories().find(c=>c[0]===category)?.[2]||category);heading.textContent=selected;}
 let q=document.getElementById("search").value.toLowerCase();
 let list=products.filter(p=>(category==="SEMUA"||p.category===category)&&[p.name,p.group,p.subgroup,p.category].join(" ").toLowerCase().includes(q));
 if(!list.length){document.getElementById("products").innerHTML='<p class="muted">Belum ada produk pada kategori ini.</p>';return}
