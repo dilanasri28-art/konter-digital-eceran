@@ -70,6 +70,12 @@ h2{font-size:18px;margin:0 0 12px;color:#343b43}.cartline{display:flex;justify-c
   </div>
   <div id="adminTools" class="hidden">
    <p id="adminState" class="status">Admin masuk.</p>
+   <div class="panel" style="padding:10px;margin:10px 0;border:1px solid #D4AF37">
+    <h3 style="margin:0 0 8px;color:#1A3A2A">Kelola Kategori</h3>
+    <div class="row"><input id="newCategoryName" placeholder="Nama kategori baru"><input id="newCategoryIcon" placeholder="Ikon, mis. 🛒" value="📦" style="max-width:105px"><button class="gold" type="button" onclick="addCategory()">Tambah</button></div>
+    <div id="adminCategoryList" style="margin-top:8px"></div>
+    <p class="muted">Kategori tersimpan di Firebase dan langsung muncul di katalog pelanggan.</p>
+   </div>
    <input id="pName" placeholder="Nama produk" style="width:100%;margin-bottom:8px">
    <textarea id="pDescription" placeholder="Deskripsi singkat barang (opsional)" style="width:100%;min-height:58px;margin-bottom:8px"></textarea>
    <div class="row"><select id="pCategory"><option>KARTU DAN VOUCHER DATA</option><option>PULSA-TOKEN-TOPUP</option><option>PEMBAYARAN DAN TRANSFER</option><option>ATK</option><option>AKSESORIS HP</option><option>ALAT SHOLAT</option><option>KOSMETIK</option><option value="DLL">PRODUK LAINNYA</option></select><input id="pGroup" placeholder="Kelompok/operator (mis. XL)"><input id="pSubgroup" placeholder="Jenis (mis. Voucher 28hr)"></div><div class="row" style="margin-top:8px"><input id="pPrice" type="number" min="0" placeholder="Harga (angka)"></div>
@@ -102,13 +108,13 @@ const firebaseConfig={
  appId:"1:952406510550:web:bf5d4020a3bd1052c33277"
 };
 firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(), db=firebase.database(), productsRef=db.ref("produk");
+const auth=firebase.auth(), db=firebase.database(), productsRef=db.ref("produk"), categoriesRef=db.ref("produk/_kategori");
 let selectedProductImage=null, productImagePreviewUrl=null;
 const WA="62816233362";
 function openDanaQR(){document.getElementById("danaQRModal").classList.remove("hidden")}
 function closeDanaQR(){document.getElementById("danaQRModal").classList.add("hidden")}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDanaQR()});
-let products=[],cart={},category="SEMUA",editingId=null,isAdmin=false;
+let products=[],cart={},category="SEMUA",editingId=null,isAdmin=false,customCategories=[];
 const money=n=>n===null||n===undefined||n===""?"Harga menyusul":"Rp"+Number(n||0).toLocaleString("id-ID");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function status(t){document.getElementById("connection").textContent=t}
@@ -117,19 +123,69 @@ productsRef.on("value",snap=>{
  try{
   products=[];
   snap.forEach(ch=>{
+   if(ch.key==="_kategori")return;
    const value=ch.val();
-   if(value&&typeof value==="object"&&!Array.isArray(value))products.push({id:ch.key,...value});
+   if(value&&typeof value==="object"&&!Array.isArray(value)&&value.name&&value.category)products.push({id:ch.key,...value});
   });
-  const total=snap.numChildren();
-  status("Firebase terhubung · "+total+" data tersimpan · "+products.length+" produk terbaca");
+  status("Firebase terhubung · "+products.length+" produk terbaca");
   renderTabs();
   renderProducts();
   renderAdminList();
+  renderCategoryOptions();
+  renderCategoryAdmin();
  }catch(e){status('Gagal membaca katalog: '+e.message)}
 });
+const defaultCategories=[["KARTU DAN VOUCHER DATA","🎫","Kartu & Voucher Data"],["PULSA-TOKEN-TOPUP","📱","Pulsa, Token & Top-up"],["PEMBAYARAN DAN TRANSFER","💳","Pembayaran & Transfer"],["ATK","✏️","ATK"],["AKSESORIS HP","🎧","Aksesoris HP"],["ALAT SHOLAT","🕌","Perlengkapan Shalat"],["KOSMETIK","💄","Kosmetik"],["DLL","📦","Produk Lainnya"]];
+function allCategories(){return [...defaultCategories,...customCategories.map(c=>[c.name,c.icon||"📦",c.name])]}
 function renderTabs(){
- const cats=[["SEMUA","🛍️","Semua Produk"],["KARTU DAN VOUCHER DATA","🎫","Kartu & Voucher Data"],["PULSA-TOKEN-TOPUP","📱","Pulsa, Token & Top-up"],["PEMBAYARAN DAN TRANSFER","💳","Pembayaran & Transfer"],["ATK","✏️","ATK"],["AKSESORIS HP","🎧","Aksesoris HP"],["ALAT SHOLAT","🕌","Perlengkapan Shalat"],["KOSMETIK","💄","Kosmetik"],["DLL","📦","Produk Lainnya"]];
- document.getElementById("categoryTabs").innerHTML=cats.map(([c,icon,label])=>'<button type="button" data-category="'+esc(c)+'" class="'+(category===c?"active":"")+'" onclick="selectCategory(this)"><span aria-hidden="true">'+icon+'</span><span class="cat-name">'+label+'</span></button>').join("");
+ const cats=[["SEMUA","🛍️","Semua Produk"],...allCategories()];
+ document.getElementById("categoryTabs").innerHTML=cats.map(([c,icon,label])=>'<button type="button" data-category="'+esc(c)+'" class="'+(category===c?"active":"")+'" onclick="selectCategory(this)"><span aria-hidden="true">'+icon+'</span><span class="cat-name">'+esc(label)+'</span></button>').join("");
+}
+function renderCategoryOptions(){
+ const select=document.getElementById("pCategory");if(!select)return;
+ const current=select.value;
+ select.innerHTML=allCategories().map(([value,icon,label])=>'<option value="'+esc(value)+'">'+esc(label)+'</option>').join("");
+ select.value=allCategories().some(c=>c[0]===current)?current:"DLL";
+}
+function renderCategoryAdmin(){
+ const el=document.getElementById("adminCategoryList");if(!el)return;
+ if(!isAdmin){el.innerHTML="";return}
+ el.innerHTML=customCategories.map(c=>'<div class="cartline"><span>'+esc(c.icon||"📦")+' '+esc(c.name)+'</span><span><button type="button" class="light" data-id="'+esc(c.id)+'" onclick="renameCategory(this.dataset.id)">Ubah</button> <button type="button" class="danger" data-id="'+esc(c.id)+'" onclick="deleteCategory(this.dataset.id)">Hapus</button></span></div>').join("")||'<p class="muted">Belum ada kategori tambahan.</p>';
+}
+categoriesRef.on("value",snap=>{
+ customCategories=[];
+ snap.forEach(ch=>{const v=ch.val();if(v&&typeof v==="object"&&v.name)customCategories.push({id:ch.key,name:String(v.name),icon:String(v.icon||"📦")})});
+ renderTabs();renderCategoryOptions();renderCategoryAdmin();
+});
+async function addCategory(){
+ if(!isAdmin){alert("Login admin dahulu.");return}
+ const name=document.getElementById("newCategoryName").value.trim(),icon=document.getElementById("newCategoryIcon").value.trim()||"📦";
+ if(!name){alert("Isi nama kategori.");return}
+ if(allCategories().some(c=>c[0].toLowerCase()===name.toLowerCase())){alert("Nama kategori sudah ada.");return}
+ try{await categoriesRef.push({name,icon});document.getElementById("newCategoryName").value="";status("Kategori berhasil ditambahkan.");}
+ catch(e){alert("Gagal menambah kategori: "+e.message)}
+}
+async function renameCategory(id){
+ if(!isAdmin)return;
+ const c=customCategories.find(x=>x.id===id);if(!c)return;
+ const name=prompt("Nama kategori baru:",c.name);if(name===null)return;
+ const clean=name.trim();if(!clean){alert("Nama kategori tidak boleh kosong.");return}
+ if(allCategories().some(x=>x[0].toLowerCase()===clean.toLowerCase()&&x[0]!==c.name)){alert("Nama kategori sudah digunakan.");return}
+ try{
+  const updates={};products.filter(p=>p.category===c.name).forEach(p=>updates[p.id+"/category"]=clean);
+  await categoriesRef.child(id).update({name:clean});
+  if(Object.keys(updates).length)await productsRef.update(updates);
+  if(category===c.name)category=clean;
+  renderTabs();renderProducts();renderAdminList();
+ }catch(e){alert("Gagal mengubah kategori: "+e.message)}
+}
+async function deleteCategory(id){
+ if(!isAdmin)return;
+ const c=customCategories.find(x=>x.id===id);if(!c)return;
+ if(products.some(p=>p.category===c.name)){alert("Kategori ini masih memiliki produk. Pindahkan atau hapus produknya dahulu.");return}
+ if(!confirm("Hapus kategori "+c.name+"?"))return;
+ try{await categoriesRef.child(id).remove();if(category===c.name)category="SEMUA";renderTabs();renderProducts();}
+ catch(e){alert("Gagal menghapus kategori: "+e.message)}
 }
 function selectCategory(button){
  category=button.dataset.category||"SEMUA";
@@ -234,7 +290,7 @@ function renderAdminList(){let el=document.getElementById("adminProductList");if
 function editProduct(id){let p=products.find(x=>x.id===id);if(!p)return;editingId=id;clearProductImage();document.getElementById("pName").value=p.name||"";document.getElementById("pPrice").value=p.price??"";document.getElementById("pGroup").value=p.group||"";document.getElementById("pSubgroup").value=p.subgroup||"";document.getElementById("pStock").value=p.stock||0;document.getElementById("pCategory").value=p.category||"DLL";previewProductImage(p.image||"");document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"})}
 async function deleteProduct(id){if(!isAdmin||!confirm("Hapus produk ini?"))return;try{await productsRef.child(id).remove()}catch(e){alert("Gagal menghapus: "+e.message)}}
 async function adminLogout(){try{await auth.signOut()}catch(e){alert(e.message)}}
-renderTabs();updateCart();
+renderTabs();renderCategoryOptions();updateCart();
 </script>
 </body>
 </html>
