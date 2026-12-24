@@ -343,7 +343,7 @@ function renderAdminList(){
  const sections=ordered.filter(key=>grouped[key]?.length).map(key=>{
   const cat=categories.find(c=>c[0]===key);
   const label=cat?cat[2]:key;
-  const items=grouped[key].map(p=>'<div class="cartline"><span>'+esc(p.name)+' · '+money(p.price)+'</span><span><button class="light" onclick="editProduct(\\\''+p.id+'\\\')">Edit</button> <button class="danger" onclick="deleteProduct(\\\''+p.id+'\\\')">Hapus</button></span></div>').join("");
+  const items=grouped[key].map(p=>'<div class="cartline"><span>'+esc(p.name)+' · '+money(p.price)+'</span><span><button class="light" data-id="'+esc(p.id)+'" onclick="editProduct(this.dataset.id)">Edit</button> <button class="danger" data-id="'+esc(p.id)+'" onclick="deleteProduct(this.dataset.id)">Hapus</button></span></div>').join("");
   return '<details open style="border:1px solid #D4AF37;border-radius:9px;padding:9px;margin:9px 0"><summary style="font-weight:bold;color:#1A3A2A;cursor:pointer;padding:4px">'+esc(label)+' · '+grouped[key].length+' produk</summary><div style="margin-top:8px">'+items+'<button type="button" class="gold" style="margin-top:8px" data-category="'+esc(key)+'" onclick="startProductInCategory(this.dataset.category)">+ Tambah item ke '+esc(label)+'</button></div></details>';
  }).join("");
  el.innerHTML=sections||'<p class="muted">Tidak ada produk pada kategori/pencarian ini.</p>';
