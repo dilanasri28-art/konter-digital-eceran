@@ -51,7 +51,7 @@ h2{font-size:18px;margin:0 0 12px;color:#343b43}.cartline{display:flex;justify-c
  <div class="tabs" id="categoryTabs"></div>
  <div id="connection" class="status">Menghubungkan ke katalog online...</div>
 </section>
-<section class="panel"><h2>Daftar Produk</h2><div id="products" class="grid"></div></section>
+<section class="panel"><h2 id="productSectionTitle">Semua Produk</h2><div id="products" class="grid"></div></section>
 <section class="panel hidden" id="cartPanel">
  <h2>Keranjang Belanja</h2><div id="cartItems"></div><p><b>Total: <span id="total">Rp0</span></b></p>
  <h2>Data Pelanggan</h2>
@@ -228,11 +228,13 @@ function productVisual(p){
  return '<div class="product-visual name-visual"><div class="visual-label">'+esc(p.name)+'</div></div>';
 }
 function renderProducts(){
+  const heading=document.getElementById("productSectionTitle");
+  if(heading){const selected=category==="SEMUA"?"Semua Produk":(allCategories().find(c=>c[0]===category)?.[2]||category);heading.textContent=selected;}
 let q=document.getElementById("search").value.toLowerCase();
 let list=products.filter(p=>(category==="SEMUA"||p.category===category)&&[p.name,p.group,p.subgroup,p.category].join(" ").toLowerCase().includes(q));
 if(!list.length){document.getElementById("products").innerHTML='<p class="muted">Belum ada produk pada kategori ini.</p>';return}
 let groups={};list.forEach(p=>{let g=(p.category==="DLL"&&p.group==="Lain-lain")?"Produk Lainnya":(p.group||"Produk lainnya"),sg=p.subgroup||"";if(!groups[g])groups[g]={};if(!groups[g][sg])groups[g][sg]=[];groups[g][sg].push(p)});
-let html=category==="KARTU DAN VOUCHER DATA"?'<div class="voucher-display-reference" style="grid-column:1/-1"><img src="https://images.openai.com/static-rsc-4/hO0iO-1CF5DN5jcf37JGzFtf7s6-oDDSSyvGbF4Z5LP3UphOaIwRQ81g1z1sTzTUsTGggsjqys0tLAXehGBmB2ELejxJzMGIZE1DdJ3TEU40-VA1DPQUslAh_rDjkijtN6S3BDpjH2bnh1pZzuFMO5615sdqXuQ80raxGXutZdSLVzWrEStKeNkL2HGwazdY?purpose=fullsize" alt="Contoh pajangan kartu voucher internet fisik" onerror="this.parentElement.style.display=\'none\'"><p>Contoh pajangan voucher internet</p></div>':"";
+let html=""
 Object.keys(groups).forEach(g=>{html+='<section style="grid-column:1/-1"><h2 style="margin:12px 0 8px">'+esc(g)+'</h2>';Object.keys(groups[g]).forEach(sg=>{if(sg)html+='<h3 style="font-size:15px;color:#87651c;margin:8px 0">'+esc(sg)+'</h3>';html+='<div class="grid">'+groups[g][sg].map(p=>'<article class="product">'+productVisual(p)+'<h3>'+esc(p.name)+'</h3><div class="price">'+money(p.price)+'</div><div class="product-description">'+esc(p.description||p.subgroup||"")+'</div><div class="muted">Stok: '+Number(p.stock||0)+'</div><button onclick="addCart(\''+p.id+'\')">Tambah</button></article>').join("")+'</div>'});html+='</section>'});
 document.getElementById("products").innerHTML=html
 }
